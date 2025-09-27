@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموقع الرئيسي - تطبيقاتنا</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; text-align: center; }
+        h1 { color: #444; }
+        #apps-list { display: flex; flex-direction: column; align-items: center; margin-top: 30px; }
+        .app-item { background-color: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 15px 20px; margin-bottom: 10px; width: 80%; max-width: 500px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: right; transition: transform 0.2s; }
+        .app-item:hover { transform: translateY(-3px); }
+        .app-item a { text-decoration: none; color: #007BFF; font-weight: bold; font-size: 1.2em; }
+        #loading { font-size: 1.1em; color: #888; }
+    </style>
+</head>
+<body>
+
+    <h1>قائمة التطبيقات المتاحة</h1>
+    <div id="apps-list">
+        <p id="loading">جاري تحميل التطبيقات...</p>
+    </div>
+
+    <!-- Firebase SDK and Configuration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+        // تهيئة Firebase الجديدة الخاصة بك
+        const firebaseConfig = {
+          apiKey: "AIzaSyAvrXtHEB_ygqN9h-XHOgLug_3aCh63NwQ",
+          authDomain: "test-amin-99f09.firebaseapp.com",
+          projectId: "test-amin-99f09",
+          storageBucket: "test-amin-99f09.firebasestorage.app",
+          messagingSenderId: "113688386317",
+          appId: "1:113688386317:web:95566e87bec5338f90ae44",
+          measurementId: "G-R0QFMZ646F"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const appsList = document.getElementById('apps-list');
+        const loadingMessage = document.getElementById('loading');
+
+        onSnapshot(collection(db, "apps"), (querySnapshot) => {
+            if (querySnapshot.empty) {
+                appsList.innerHTML = '<p id="loading">لا توجد تطبيقات مضافة حاليًا.</p>';
+            } else {
+                appsList.innerHTML = ''; // مسح القائمة قبل التحديث
+                querySnapshot.forEach((doc) => {
+                    const appData = doc.data();
+                    const appItem = document.createElement('div');
+                    appItem.classList.add('app-item');
+                    appItem.innerHTML = `<a href="${appData.link}" target="_blank">${appData.name}</a>`;
+                    appsList.appendChild(appItem);
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
